@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPE463 - Programming Activity 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0288d1, #000000);
+            color: #e0e0e0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.05),
+                rgba(255, 255, 255, 0.05) 2px,
+                transparent 2px,
+                transparent 50px
+            );
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4fc3f7;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .author {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #80deea;
+            opacity: 0.9;
+        }
+
+        .section, .exit-page {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: none;
+        }
+
+        .section:hover, .exit-page:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .landing {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0288d1, #000000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #fff;
+            z-index: 10000;
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .landing.active {
+            display: flex;
+        }
+
+        .landing-content h1 {
+            font-size: 2.5rem;
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            text-shadow: 0 3px 8px rgba(0,0,0,0.5);
+        }
+
+        .landing-content p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        .landing-content button {
+            background: linear-gradient(90deg, #0288d1, #039be5);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .landing-content button:hover {
+            background: linear-gradient(90deg, #039be5, #4fc3f7);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(2,136,209,0.5);
+        }
+
+
+        .menu button {
+            background: linear-gradient(90deg, #0288d1, #039be5);
+            color: #ffffff;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 600px;
+            display: block;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .menu button:hover {
+            background: linear-gradient(90deg, #039be5, #4fc3f7);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(2, 136, 209, 0.5);
+        }
+
+        .menu button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transition: 0.5s;
+        }
+
+        .menu button:hover::after {
+            left: 100%;
+        }
+
+        .section button, .exit-page button {
+            background: linear-gradient(90deg, #0288d1, #039be5);
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section button:hover, .exit-page button:hover {
+            background: linear-gradient(90deg, #039be5, #4fc3f7);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(2, 136, 209, 0.5);
+        }
+
+        .section button::after, .exit-page button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transition: 0.5s;
+        }
+
+        .section button:hover::after, .exit-page button:hover::after {
+            left: 100%;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            letter-spacing: -0.01em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            color: #80deea;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .input, .select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(230, 212, 212, 0.2);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input:focus, .select:focus {
+            outline: none;
+            border-color: #4fc3f7;
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 8px rgba(79, 195, 247, 0.4);
+        }
+
+        .select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234fc3f7' width='20px' height='20px'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 40px;
+        }
+
+        .select option {
+            color: #ffffff; 
+            background: #000000; 
+        }
+        .result {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e0e0;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .add-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .error {
+            border-color: #ef5350 !important;
+            box-shadow: 0 0 8px rgba(239, 83, 80, 0.4) !important;
+        }
+
+        .section.active, .menu.active, .exit-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .add-inputs {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 15px;
+            }
+            .title {
+                font-size: 2rem;
+            }
+            .section, .exit-page {
+                padding: 20px;
+            }
+            .menu button {
+                font-size: 1rem;
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="landing-page" class="landing active">
+            <div class="landing-content">
+                <h1>Welcome to Converting Number System</h1>
+                <p>CPE463 - Programming Activity 1</p>
+                <button onclick="startProgram()">Start</button>
+            </div>
+        </div>
+        <div class="menu active">
+            <div class="header">
+                <h1 class="title">CPE463 - Programming Activity 1</h1>
+                <p class="author">Adrianne John G. Camus - BSCpE 4</p>
+            </div>
+            <button onclick="showSection('decimal-card')">1. Convert Decimal to Binary, Octal, and Hexadecimal</button>
+            <button onclick="showSection('to-decimal-card')">2. Convert Binary, Octal, and Hexadecimal to Decimal</button>
+            <button onclick="showSection('add-card')">3. Add Two Numbers in Any Base</button>
+            <button onclick="showSection('encode-card')">4. Secret Code Translator (Encode)</button>
+            <button onclick="showSection('decode-card')">5. Secret Code Translator (Decode)</button>
+            <button onclick="showSection('exit-card')">6. Exit</button>
+        </div>
+
+        <section id="decimal-card" class="section">
+            <h2>Convert Decimal to Binary, Octal, and Hexadecimal</h2>
+            <div class="input-group">
+                <label for="decimal-input" class="label">Decimal Number:</label>
+                <input type="text" id="decimal-input" class="input" placeholder="eg., 2025">
+            </div>
+            <button class="submit" onclick="convertFromDecimal()">Convert</button>
+            <div class="result" id="decimal-result">Results will appear here...</div>
+            <button onclick="goToMenu()">Go Back</button>
+        </section>
+
+        <section id="to-decimal-card" class="section">
+            <h2>Convert Binary, Octal, and Hexadecimal to Decimal</h2>
+            <div class="input-group">
+                <label for="base-select" class="label">Select Base:</label>
+                <select id="base-select" class="select">
+                    <option value="2">Binary</option>
+                    <option value="8">Octal</option>
+                    <option value="16">Hexadecimal</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="base-input" class="label">Number:</label>
+                <input type="text" id="base-input" class="input" placeholder="eg., 123">
+            </div>
+            <button class="submit" onclick="convertToDecimal()">Convert</button>
+            <div class="result" id="base-result">Results will appear here...</div>
+            <button onclick="goToMenu()">Go Back</button>
+        </section>
+
+        <section id="add-card" class="section">
+            <h2>Add Two Numbers in Any Base</h2>
+            <div class="add-inputs">
+                <div class="input-group">
+                    <label for="add-num1" class="label">First Number:</label>
+                    <input type="text" id="add-num1" class="input" placeholder="eg., 101101">
+                </div>
+                <div class="input-group">
+                    <label for="add-base1" class="label">Base:</label>
+                    <select id="add-base1" class="select">
+                        <option value="2">Binary</option>
+                        <option value="8">Octal</option>
+                        <option value="10">Decimal</option>
+                        <option value="16">Hexadecimal</option>
+                    </select>
+                </div>
+            </div>
+            <div class="add-inputs">
+                <div class="input-group">
+                    <label for="add-num2" class="label">Second Number:</label>
+                    <input type="text" id="add-num2" class="input" placeholder="eg., 2F">
+                </div>
+                <div class="input-group">
+                    <label for="add-base2" class="label">Base:</label>
+                    <select id="add-base2" class="select">
+                        <option value="2">Binary</option>
+                        <option value="8">Octal</option>
+                        <option value="10">Decimal</option>
+                        <option value="16">Hexadecimal</option>
+                    </select>
+                </div>
+            </div>
+            <button class="submit" onclick="addNumbers()">Calculate</button>
+            <div class="result" id="add-result">Results will appear here...</div>
+            <button onclick="goToMenu()">Go Back</button>
+        </section>
+
+        <section id="encode-card" class="section">
+            <h2>Secret Code Translator (Encode)</h2>
+            <div class="input-group">
+                <label for="encode-message" class="label">Message:</label>
+                <input type="text" id="encode-message" class="input" placeholder="e.g., HELLO">
+            </div>
+            <div class="input-group">
+                <label for="encode-key" class="label">Key (decimal):</label>
+                <input type="number" id="encode-key" class="input" placeholder="eg. 5">
+            </div>
+            <button class="submit" onclick="encodeMessage()">Encode</button>
+            <div class="result" id="encode-result">Results will appear here...</div>
+            <button onclick="goToMenu()">Go Back</button>
+        </section>
+
+        <section id="decode-card" class="section">
+            <h2>Secret Code Translator (Decode)</h2>
+            <div class="input-group">
+                <label for="decode-key" class="label">Key (decimal):</label>
+                <input type="number" id="decode-key" class="input" placeholder="eg., 5">
+            </div>
+            <button class="submit" onclick="decodeMessage()">Decode</button>
+            <div class="result" id="decode-result">Results will appear here...</div>
+            <button onclick="goToMenu()">Go Back</button>
+        </section>
+
+        <div id="exit-card" class="exit-page">
+            <h2>Exiting Program</h2>
+            <p>Are you sure you want to exit?</p>
+            <button onclick="exitProgram()">Exit</button>
+            <button onclick="goToMenu()">Back to Menu</button>
+        </div>
+    </div>
+
+    <script>
+        let encodedValues = []; 
+
+        function showSection(sectionId) {
+            document.querySelector('.menu').style.display = 'none';
+            document.querySelectorAll('.section, .exit-page').forEach(el => el.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function goToMenu() {
+            document.querySelectorAll('.section, .exit-page').forEach(el => el.classList.remove('active'));
+            document.querySelector('.menu').style.display = 'block';
+        }
+
+        function fracToDecimal(fracPart, base) {
+            let decimalValue = 0;
+            const hexMap = { 'A': 10, 'B': 11, 'C': 12, 'D': 13, 'E': 14, 'F': 15 };
+            for (let i = 0; i < fracPart.length; i++) {
+                let digit = fracPart[i].toUpperCase();
+                let value = base === 16 ? (hexMap[digit] || parseInt(digit)) : parseInt(digit);
+                decimalValue += value * Math.pow(base, -(i + 1));
+            }
+            return decimalValue;
+        }
+
+        function decimalFracToBase(fracPart, base) {
+            let result = '';
+            const precision = 10;
+            let fractional = parseFloat('0.' + fracPart);
+            const hexDigits = '0123456789ABCDEF';
+            for (let i = 0; i < precision; i++) {
+                if (fractional === 0) break;
+                fractional *= base;
+                let integerPart = Math.floor(fractional);
+                result += hexDigits[integerPart];
+                fractional -= integerPart;
+            }
+            return result;
+        }
+
+        function isValidNumber(num, base) {
+            if (!num || num.trim() === '') return false;
+            const cleanNum = num.trim().toUpperCase();
+            const validPatterns = {
+                2: /^[01]+(\.[01]+)?$/,
+                8: /^[0-7]+(\.[0-7]+)?$/,
+                10: /^[0-9]+(\.[0-9]+)?$/,
+                16: /^[0-9A-F]+(\.[0-9A-F]+)?$/
+            };
+            return validPatterns[base] ? validPatterns[base].test(cleanNum) : false;
+        }
+
+        function convertFromDecimal() {
+            const input = document.getElementById('decimal-input');
+            const result = document.getElementById('decimal-result');
+            const value = input.value.trim();
+            input.classList.remove('error');
+            if (!isValidNumber(value, 10)) {
+                input.classList.add('error');
+                result.innerHTML = `Invalid decimal number!`;
+                return;
+            }
+            const [intPart, fracPart = ''] = value.split('.');
+            const decimalInt = parseInt(intPart, 10);
+            const binaryInt = decimalInt.toString(2);
+            const octalInt = decimalInt.toString(8);
+            const hexInt = decimalInt.toString(16).toUpperCase();
+            const binaryFrac = decimalFracToBase(fracPart, 2);
+            const octalFrac = decimalFracToBase(fracPart, 8);
+            const hexFrac = decimalFracToBase(fracPart, 16);
+            const binary = binaryInt + (binaryFrac ? '.' + binaryFrac : '');
+            const octal = octalInt + (octalFrac ? '.' + octalFrac : '');
+            const hex = hexInt + (hexFrac ? '.' + hexFrac : '');
+            result.innerHTML = `Binary: ${binary}<br>Octal: ${octal}<br>Hexadecimal: ${hex}`;
+        }
+
+        function convertToDecimal() {
+            const baseSelect = document.getElementById('base-select');
+            const input = document.getElementById('base-input');
+            const result = document.getElementById('base-result');
+            const base = parseInt(baseSelect.value);
+            const value = input.value.trim();
+            input.classList.remove('error');
+            if (!isValidNumber(value, base)) {
+                input.classList.add('error');
+                const baseName = base === 2 ? 'binary' : base === 8 ? 'octal' : 'hexadecimal';
+                result.innerHTML = `Invalid ${baseName} number!`;
+                return;
+            }
+            const [intPart, fracPart = ''] = value.split('.');
+            const decimalInt = parseInt(intPart, base);
+            const decimalFrac = fracToDecimal(fracPart, base);
+            const decimal = decimalInt + decimalFrac;
+            const baseName = { 2: 'Binary', 8: 'Octal', 16: 'Hexadecimal' }[base];
+            result.innerHTML = `${baseName} ${value} = Decimal ${decimal.toFixed(10).replace(/\.?0+$/, '')}`;
+        }
+
+        function addNumbers() {
+            const num1Input = document.getElementById('add-num1');
+            const base1Select = document.getElementById('add-base1');
+            const num2Input = document.getElementById('add-num2');
+            const base2Select = document.getElementById('add-base2');
+            const result = document.getElementById('add-result');
+            const num1 = num1Input.value.trim();
+            const base1 = parseInt(base1Select.value);
+            const num2 = num2Input.value.trim();
+            const base2 = parseInt(base2Select.value);
+            num1Input.classList.remove('error');
+            num2Input.classList.remove('error');
+            let hasError = false;
+            if (!isValidNumber(num1, base1)) {
+                num1Input.classList.add('error');
+                hasError = true;
+            }
+            if (!isValidNumber(num2, base2)) {
+                num2Input.classList.add('error');
+                hasError = true;
+            }
+            if (hasError) {
+                result.innerHTML = `Invalid numbers or bases!`;
+                return;
+            }
+            const [num1Int, num1Frac = ''] = num1.split('.');
+            const [num2Int, num2Frac = ''] = num2.split('.');
+            const decimal1 = parseInt(num1Int, base1) + fracToDecimal(num1Frac, base1);
+            const decimal2 = parseInt(num2Int, base2) + fracToDecimal(num2Frac, base2);
+            const sum = decimal1 + decimal2;
+            const [sumInt, sumFrac] = sum.toString().split('.');
+            const binaryResult = parseInt(sumInt, 10).toString(2) + (sumFrac ? '.' + decimalFracToBase(sumFrac, 2) : '');
+            const octalResult = parseInt(sumInt, 10).toString(8) + (sumFrac ? '.' + decimalFracToBase(sumFrac, 8) : '');
+            const hexResult = parseInt(sumInt, 10).toString(16).toUpperCase() + (sumFrac ? '.' + decimalFracToBase(sumFrac, 16) : '');
+            result.innerHTML = `Decimal: ${sum}<br>Binary: ${binaryResult}<br>Octal: ${octalResult}<br>Hexadecimal: ${hexResult}`;
+        }
+
+        function encodeMessage() {
+            const messageInput = document.getElementById('encode-message');
+            const keyInput = document.getElementById('encode-key');
+            const result = document.getElementById('encode-result');
+            const message = messageInput.value.trim();
+            const key = parseInt(keyInput.value, 10);
+            messageInput.classList.remove('error');
+            keyInput.classList.remove('error');
+            
+            if (message === '') {
+                messageInput.classList.add('error');
+                result.innerHTML = `Please enter a message!`;
+                return;
+            }
+            
+            if (isNaN(key)) {
+                keyInput.classList.add('error');
+                result.innerHTML = `Please enter a valid decimal key!`;
+                return;
+            }
+            
+            const decimalValues = [];
+            const hexValues = [];
+            
+            for (let i = 0; i < message.length; i++) {
+                const asciiValue = message.charCodeAt(i);
+                const encodedValue = asciiValue + key;
+                decimalValues.push(encodedValue);
+                hexValues.push(encodedValue.toString(16).toUpperCase());
+            }
+
+            encodedValues = decimalValues;
+            
+            result.innerHTML = `
+                ENCODING RESULTS:<br>
+                Encoded (decimal values): [${decimalValues.join(', ')}]<br>
+                Encoded (hex values): ['${hexValues.join("', '")}']
+            `;
+        }
+        
+        function decodeMessage() {
+            const keyInput = document.getElementById('decode-key');
+            const result = document.getElementById('decode-result');
+            
+            if (encodedValues.length === 0) {
+                result.innerHTML = `No encoded values found. Please encode a message first!`;
+                return;
+            }
+
+            const key = parseInt(keyInput.value, 10);
+            keyInput.classList.remove('error');
+            
+            if (isNaN(key)) {
+                keyInput.classList.add('error');
+                result.innerHTML = `Please enter a valid decimal key!`;
+                return;
+            }
+            
+            let decodedMessage = '';
+            for (const value of encodedValues) {
+                const decodedAscii = value - key;
+                decodedMessage += String.fromCharCode(decodedAscii);
+            }
+            
+            result.innerHTML = `
+                DECODING RESULT:<br>
+                Decoded Message: ${decodedMessage}
+            `;
+        }
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const activeSection = document.querySelector('.section.active');
+                if (activeSection) {
+                    const submitButton = activeSection.querySelector('.submit');
+                    if (submitButton) {
+                        submitButton.click();
+                    }
+                }
+            }
+        });
+
+        function startProgram() {
+            document.getElementById('landing-page').style.display = 'none';
+            document.querySelector('.menu').style.display = 'block';
+        }
+
+        function exitProgram() {
+            if (window.confirm("Are you sure you want to close the tab?")) {
+                window.close();
+                setTimeout(() => {
+                    alert("This tab cannot be closed automatically by the browser. Please close it manually.");
+                }, 100);
+            }
+        }
+    </script>
+</body>
+</html>
